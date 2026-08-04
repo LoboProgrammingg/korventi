@@ -40,6 +40,12 @@ export const metadata: Metadata = {
   publisher: "Korventi Technologies",
   category: "technology",
   alternates: { canonical: "/" },
+  verification: {
+    google: [
+      "Xj1BKNORxOBdqPngn0czOHhUhgqwlnaFsDIbaB1P7do",
+      "RTDqgzkwXQvz4NmwmfXJHdOq0yhGjt3aCxmyKgTsGAk",
+    ],
+  },
   robots: {
     index: true,
     follow: true,
