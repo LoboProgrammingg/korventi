@@ -1,0 +1,13 @@
+.next/
+node_modules/
+.vercel/
+.superdesign/
+.remember/
+assets/
+tsconfig.tsbuildinfo
+.audit-*.png
+.audit-*.jpg
+public/brand/*.png
+.env
+.env.local
+PROFILE_README.md
