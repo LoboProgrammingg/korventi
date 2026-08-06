@@ -18,7 +18,6 @@ export type ProposalData = {
   clientNames: string;
   projectTitle: string;
   subtitle: string;
-  totalValue: number;
   timeframeMonths: number;
   createdAtLabel: string;
   validUntilLabel: string;
@@ -39,7 +38,6 @@ export const PROPOSALS: Record<string, ProposalData> = {
     projectTitle: "Plataforma Digital e Sistema Operacional de Locação de Máquinas Pesadas",
     subtitle:
       "Ecossistema completo para intermediação de frotas pesadas, contrato digital, vistoria fotográfica, telemetria por GPS, caução de garantia e motor de cobrança com split de comissão automático.",
-    totalValue: 50000,
     timeframeMonths: 4,
     createdAtLabel: "03 de Agosto de 2026",
     validUntilLabel: "20 de Agosto de 2026",

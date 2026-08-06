@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { ProposalData } from "@/data/proposals";
 import { BrandLogo } from "./brand-logo";
+import { ProposalShowcase } from "./proposal-showcase";
 import { WHATSAPP_URL } from "@/data/site";
 
 if (typeof window !== "undefined") {
@@ -16,12 +17,6 @@ if (typeof window !== "undefined") {
 type ProposalExperienceProps = {
   proposal: ProposalData;
 };
-
-const currencyFormatter = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-  maximumFractionDigits: 2,
-});
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -33,11 +28,7 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 
 export function ProposalExperience({ proposal }: ProposalExperienceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [installmentsCount, setInstallmentsCount] = useState<number>(1);
   const [activeModule, setActiveModule] = useState<number | null>(0);
-
-  const formatCurrency = (val: number) => currencyFormatter.format(val);
-  const installmentValue = proposal.totalValue / installmentsCount;
 
   // GSAP Parallax and Reveal Animations
   useGSAP(
@@ -187,9 +178,9 @@ export function ProposalExperience({ proposal }: ProposalExperienceProps) {
 
           <div className="proposal-hero__stats-grid">
             <div className="proposal-stat-card proposal-stat-card--featured">
-              <span>Investimento Total</span>
-              <strong>{formatCurrency(proposal.totalValue)}</strong>
-              <small>Parcelamento flexivel disponivel</small>
+              <span>Escopo Contratado</span>
+              <strong>{proposal.modules.length.toString().padStart(2, "0")} Modulos</strong>
+              <small>Escopo fechado, sem custo por hora</small>
             </div>
             <div className="proposal-stat-card">
               <span>Prazo de Entrega</span>
@@ -356,6 +347,9 @@ export function ProposalExperience({ proposal }: ProposalExperienceProps) {
           </div>
         </section>
 
+        {/* Visual System Preview — notebooks e celular */}
+        <ProposalShowcase />
+
         {/* 4-Month Roadmap */}
         <section className="proposal-roadmap page-shell">
           <div className="proposal-section-heading">
@@ -393,22 +387,29 @@ export function ProposalExperience({ proposal }: ProposalExperienceProps) {
         <section className="proposal-financial page-shell">
           <div className="proposal-financial__box">
             <div className="proposal-financial__info">
-              <span>Investimento Transparente</span>
-              <h2>Valor do Projeto e Formas de Pagamento</h2>
+              <span>Condicoes Comerciais</span>
+              <h2>Escopo Fechado e Pagamento Sob Medida</h2>
               <p>
-                Um investimento fixo e sem surpresas para colocar no ar um sistema de tecnologia proprietaria completo.
+                Escopo definido por contrato, sem cobranca por hora e sem surpresas ao longo do desenvolvimento.
               </p>
 
-              <div className="proposal-financial__price-display">
-                <span className="proposal-financial__label">Investimento Total</span>
-                <span className="proposal-financial__amount">
-                  {formatCurrency(proposal.totalValue)}
+              <div className="proposal-financial__terms">
+                <span>
+                  <small>Modelo</small>
+                  <strong>Escopo fechado</strong>
                 </span>
-                <small>Pagamento facilitado em condicoes sob medida</small>
+                <span>
+                  <small>Pagamento</small>
+                  <strong>Parcelamento sob medida</strong>
+                </span>
+                <span>
+                  <small>Prazo</small>
+                  <strong>{proposal.timeframeMonths} meses</strong>
+                </span>
               </div>
 
               <div className="proposal-financial__guarantees-list">
-                <h3>O que esta 100% incluso no valor:</h3>
+                <h3>O que esta 100% incluso no projeto:</h3>
                 <ul>
                   {proposal.guarantees.map((item) => (
                     <li key={item}>
@@ -420,41 +421,39 @@ export function ProposalExperience({ proposal }: ProposalExperienceProps) {
               </div>
             </div>
 
-            {/* Interactive Installment Simulator */}
+            {/* Next step / commercial alignment */}
             <div className="proposal-calculator">
               <div className="proposal-calculator__head">
-                <h3>Simulador de Parcelamento</h3>
-                <p>Selecione a opcao desejada para visualizar as parcelas:</p>
-              </div>
-
-              <div className="proposal-calculator__options">
-                {[1, 3, 6, 10, 12].map((count) => (
-                  <button
-                    key={count}
-                    type="button"
-                    className={`proposal-calc-btn${
-                      installmentsCount === count ? " is-selected" : ""
-                    }`}
-                    onClick={() => setInstallmentsCount(count)}
-                  >
-                    {count === 1 ? "A Vista" : `${count}x`}
-                  </button>
-                ))}
-              </div>
-
-              <div className="proposal-calculator__result">
-                <span>Plano Selecionado:</span>
-                <strong>
-                  {installmentsCount === 1
-                    ? `${formatCurrency(proposal.totalValue)} a vista`
-                    : `${installmentsCount}x de ${formatCurrency(installmentValue)}`}
-                </strong>
+                <h3>Alinhamento Comercial</h3>
                 <p>
-                  {installmentsCount === 1
-                    ? "Condicao a vista para inicio imediato do desenvolvimento."
-                    : `Parcelamento mensal em ${installmentsCount} vezes para viabilizar o fluxo de caixa.`}
+                  As condicoes de investimento e o plano de pagamento sao apresentados diretamente
+                  na reuniao de alinhamento com os socios.
                 </p>
               </div>
+
+              <ul className="proposal-nextsteps">
+                <li>
+                  <span className="proposal-nextsteps__num">01</span>
+                  <span>
+                    <strong>Reuniao de alinhamento</strong>
+                    <small>Revisao do escopo, prioridades e cronograma das 4 fases</small>
+                  </span>
+                </li>
+                <li>
+                  <span className="proposal-nextsteps__num">02</span>
+                  <span>
+                    <strong>Condicoes e contrato</strong>
+                    <small>Apresentacao do investimento e formato de parcelamento sob medida</small>
+                  </span>
+                </li>
+                <li>
+                  <span className="proposal-nextsteps__num">03</span>
+                  <span>
+                    <strong>Inicio da Fase 01</strong>
+                    <small>Arquitetura do sistema e design das telas em alta fidelidade</small>
+                  </span>
+                </li>
+              </ul>
 
               <a
                 className="proposal-btn proposal-btn--cta-whatsapp"
@@ -462,7 +461,7 @@ export function ProposalExperience({ proposal }: ProposalExperienceProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Aprovar Orcamento via WhatsApp</span> <Arrow diagonal />
+                <span>Agendar Alinhamento via WhatsApp</span> <Arrow diagonal />
               </a>
             </div>
           </div>
