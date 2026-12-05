@@ -1,8 +1,8 @@
 export const AUTHOR_PATH = "/autor/matheus-lobo";
 
 export const authorProfile = {
-  name: "Matheus Lobo",
-  alternateName: "Matheus Lobo",
+  name: "Matheus Lobo Camara",
+  alternateName: ["Matheus Lobo", "Matheus Lobo Câmara"],
   role: "CTO e Software Engineer",
   company: "Korventi Technologies",
   path: AUTHOR_PATH,
@@ -13,6 +13,8 @@ export const authorProfile = {
     "https://www.linkedin.com/in/matheuslobocamara",
     "https://github.com/LoboProgrammingg",
     "https://www.instagram.com/matheus_l0b0/",
+    "https://webfrete.com/autores/matheus",
+    "https://krmecanicakr.com.br/blog/autor/matheus-lobo-camara",
   ],
   links: {
     linkedin: "https://www.linkedin.com/in/matheuslobocamara",

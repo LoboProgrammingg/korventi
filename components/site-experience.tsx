@@ -575,7 +575,7 @@ export function SiteExperience() {
               <h2 id="journal-title">Ideias que viram<br /><span>estrutura.</span></h2>
               <div>
                 <p>
-                  Artigos de Matheus Lobo sobre engenharia, produto,
+                  Artigos de Matheus Lobo Camara sobre engenharia, produto,
                   inteligência artificial e decisões antes do código.
                 </p>
                 <Link className="journal-all" href="/blog">Explorar o blog <Arrow diagonal /></Link>
@@ -609,7 +609,7 @@ export function SiteExperience() {
           <div className="closing-media">
             <Image
               src="/brand/matheus-editorial.webp"
-              alt="Matheus Lobo, CTO e Software Engineer"
+              alt="Matheus Lobo Camara, CTO e Software Engineer"
               fill
               sizes="(max-width: 899px) 100vw, 62vw"
               loading="eager"
@@ -617,7 +617,7 @@ export function SiteExperience() {
           </div>
           <div className="closing-shade" />
           <div id="matheus" className="closing-content page-shell">
-            <SectionLabel index="06">Matheus Lobo</SectionLabel>
+            <SectionLabel index="06">Matheus Lobo Camara</SectionLabel>
             <div className="closing-profile__heading">
               <p>CTO · Software Engineer</p>
               <h2 id="closing-title">

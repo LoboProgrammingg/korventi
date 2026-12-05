@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   applicationName: "Korventi Technologies",
   authors: [
     {
-      name: "Matheus Lobo",
+      name: "Matheus Lobo Camara",
       url: "/autor/matheus-lobo",
     },
     {
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
       url: "/",
     },
   ],
-  creator: "Matheus Lobo",
+  creator: "Matheus Lobo Camara",
   publisher: "Korventi Technologies",
   category: "technology",
   alternates: { canonical: "/" },
@@ -63,6 +63,7 @@ export const metadata: Metadata = {
     "inteligência artificial",
     "automação",
     "produtos digitais",
+    "Matheus Lobo Camara",
     "Matheus Lobo",
     "CTO e Software Engineer",
     "Korventi Technologies",

@@ -8,10 +8,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Artigos de Matheus Lobo sobre software e IA",
+  title: "Artigos de Matheus Lobo Camara sobre software e IA",
   description:
-    "Guias aprofundados de Matheus Lobo sobre software sob medida, arquitetura, inteligência artificial e automação de processos.",
+    "Guias aprofundados de Matheus Lobo Camara sobre software sob medida, arquitetura, inteligência artificial e automação de processos.",
   keywords: [
+    "Matheus Lobo Camara",
     "Matheus Lobo",
     "engenharia de software",
     "software sob medida",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   creator: authorProfile.name,
   alternates: { canonical: `${SITE_URL}/blog` },
   openGraph: {
-    title: "Caderno Korventi — artigos de Matheus Lobo",
+    title: "Caderno Korventi — artigos de Matheus Lobo Camara",
     description:
       "Guias aprofundados sobre engenharia, produto, inteligência artificial e sistemas reais.",
     url: `${SITE_URL}/blog`,
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Caderno Korventi — artigos de Matheus Lobo",
+    title: "Caderno Korventi — artigos de Matheus Lobo Camara",
     description:
       "Guias aprofundados sobre software, arquitetura, IA e automação.",
     images: [`${SITE_URL}${blogPosts[0].images.hero}`],
@@ -119,7 +120,7 @@ export default function BlogPage() {
             <p>
               Artigos de{" "}
               <Link className="blog-landing-hero__author" href={AUTHOR_PATH}>
-                Matheus Lobo
+                Matheus Lobo Camara
               </Link>{" "}
               sobre engenharia, produto e inteligência artificial a partir de
               sistemas reais.

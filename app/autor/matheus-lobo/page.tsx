@@ -11,13 +11,14 @@ const PERSON_ID = `${AUTHOR_URL}#person`;
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 export const metadata: Metadata = {
-  title: "Matheus Lobo — CTO e Software Engineer",
+  title: "Matheus Lobo Camara — CTO e Software Engineer",
   description:
-    "Conheça Matheus Lobo, CTO e Software Engineer à frente da direção técnica da Korventi Technologies, com atuação em software, produto e inteligência artificial.",
+    "Conheça Matheus Lobo Camara, CTO e Software Engineer à frente da direção técnica da Korventi Technologies, com atuação em software, produto e inteligência artificial.",
   authors: [{ name: authorProfile.name, url: AUTHOR_URL }],
   creator: authorProfile.name,
   alternates: { canonical: AUTHOR_URL },
   keywords: [
+    "Matheus Lobo Camara",
     "Matheus Lobo",
     "CTO",
     "Software Engineer",
@@ -29,16 +30,16 @@ export const metadata: Metadata = {
     type: "profile",
     locale: "pt_BR",
     url: AUTHOR_URL,
-    title: "Matheus Lobo — CTO e Software Engineer",
+    title: "Matheus Lobo Camara — CTO e Software Engineer",
     description:
       "Direção técnica, engenharia, produto e inteligência artificial na Korventi Technologies.",
     firstName: "Matheus",
-    lastName: "Lobo",
+    lastName: "Lobo Camara",
     username: "matheuslobo",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Matheus Lobo — CTO e Software Engineer",
+    title: "Matheus Lobo Camara — CTO e Software Engineer",
     description:
       "Direção técnica, engenharia, produto e inteligência artificial na Korventi Technologies.",
   },
@@ -51,9 +52,9 @@ const structuredData = {
       "@type": "ProfilePage",
       "@id": `${AUTHOR_URL}#webpage`,
       url: AUTHOR_URL,
-      name: "Matheus Lobo — CTO e Software Engineer",
+      name: "Matheus Lobo Camara — CTO e Software Engineer",
       description:
-        "Perfil profissional de Matheus Lobo, CTO e Software Engineer à frente da direção técnica da Korventi Technologies.",
+        "Perfil profissional de Matheus Lobo Camara, CTO e Software Engineer à frente da direção técnica da Korventi Technologies.",
       inLanguage: "pt-BR",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       mainEntity: { "@id": PERSON_ID },
@@ -150,7 +151,7 @@ export default function MatheusLoboPage() {
               <section>
                 <h2 id="profile-heading">Direção técnica com contexto</h2>
                 <p>
-                  Matheus Lobo é apresentado no portfólio público da
+                  Matheus Lobo Camara é apresentado no portfólio público da
                   Korventi Technologies como CTO e Software Engineer,
                   responsável por sua direção técnica.
                 </p>
@@ -182,7 +183,7 @@ export default function MatheusLoboPage() {
               <section>
                 <h2>Autor do Caderno Korventi</h2>
                 <p>
-                  Matheus Lobo assina os artigos do Caderno Korventi,
+                  Matheus Lobo Camara assina os artigos do Caderno Korventi,
                   com análises sobre planejamento de software, arquitetura,
                   inteligência artificial, automação e decisões de produto que
                   antecedem o código.
@@ -200,7 +201,7 @@ export default function MatheusLoboPage() {
         <section className="author-publications" aria-labelledby="author-publications-title">
           <div className="author-publications__heading page-shell">
             <span>Autoria / {String(blogPosts.length).padStart(2, "0")}</span>
-            <h2 id="author-publications-title">Artigos por Matheus Lobo</h2>
+            <h2 id="author-publications-title">Artigos por Matheus Lobo Camara</h2>
             <p>
               Guias aprofundados para diagnosticar, decidir e construir
               tecnologia a partir do contexto real.
