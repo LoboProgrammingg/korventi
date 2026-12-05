@@ -1,207 +1,155 @@
 import { Children, isValidElement, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArticleDiagram } from "@/components/article-diagrams";
+import { Diagram } from "@/components/diagram";
 import { RoiCalculator } from "@/components/roi-calculator";
 import { authorProfile } from "@/data/author";
 import type { BlogPost } from "@/data/blog";
-import {
-  slugifyHeading,
-  type PreparedArticle,
-} from "@/lib/blog-content";
-
-type ArticleContentProps = {
-  post: BlogPost;
-  article: PreparedArticle;
-};
+import { articleDiagrams } from "@/data/diagrams";
+import { slugifyHeading, type PreparedArticle } from "@/lib/blog-content";
 
 function getPlainText(value: ReactNode): string {
   return Children.toArray(value)
     .map((child) => {
-      if (typeof child === "string" || typeof child === "number") {
-        return String(child);
-      }
-
-      if (isValidElement<{ children?: ReactNode }>(child)) {
-        return getPlainText(child.props.children);
-      }
-
+      if (typeof child === "string" || typeof child === "number") return String(child);
+      if (isValidElement<{ children?: ReactNode }>(child)) return getPlainText(child.props.children);
       return "";
     })
     .join("");
 }
 
-function HeadingLink({
-  id,
-  label,
-}: {
-  id: string;
-  label: string;
-}) {
+function Heading({ level, children }: { level: 2 | 3; children: ReactNode }) {
+  const label = getPlainText(children).trim();
+  const id = slugifyHeading(label);
+  const Tag = level === 2 ? "h2" : "h3";
   return (
-    <a
-      className="article-heading__anchor"
-      href={`#${id}`}
-      aria-label={`Link direto para “${label}”`}
-    >
-      <span aria-hidden="true">#</span>
-    </a>
+    <Tag id={id} className={`rd-h${level}`}>
+      {children}
+      <a className="rd-anchor" href={`#${id}`} aria-label={`Link direto para “${label}”`}>
+        #
+      </a>
+    </Tag>
   );
 }
 
-function createMarkdownComponents(post: BlogPost): Components {
+function ArticleFigure({ slug, index }: { slug: string; index: number }) {
+  const spec = articleDiagrams[slug]?.[index - 1];
+  if (!spec) return null;
+  return (
+    <figure className="rd-figure" id={`figura-${index}`}>
+      <Diagram spec={spec} />
+      <figcaption>
+        <span>Figura {index}</span>
+        <strong>{spec.title}</strong>
+        {spec.caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+function markdownComponents(post: BlogPost): Components {
   return {
-    h2: ({ children }) => {
-      const label = getPlainText(children).trim();
-      const id = slugifyHeading(label);
-
-      return (
-        <h2
-          id={id}
-          className="article-heading article-heading--level-2"
-          data-article-heading
-        >
-          <span>{children}</span>
-          <HeadingLink id={id} label={label} />
-        </h2>
-      );
-    },
-    h3: ({ children }) => {
-      const label = getPlainText(children).trim();
-      const id = slugifyHeading(label);
-
-      return (
-        <h3
-          id={id}
-          className="article-heading article-heading--level-3"
-          data-article-heading
-        >
-          <span>{children}</span>
-          <HeadingLink id={id} label={label} />
-        </h3>
-      );
-    },
+    h2: ({ children }) => <Heading level={2}>{children}</Heading>,
+    h3: ({ children }) => <Heading level={3}>{children}</Heading>,
     p: ({ children }) => {
       const token = getPlainText(children).trim();
       const diagram = token.match(/^\{\{diagram:(\d+)\}\}$/);
-
-      if (diagram) {
-        return <ArticleDiagram slug={post.slug} index={Number(diagram[1])} />;
-      }
-
-      if (token === "{{calculator}}") {
-        return <RoiCalculator />;
-      }
-
+      if (diagram) return <ArticleFigure slug={post.slug} index={Number(diagram[1])} />;
+      if (token === "{{calculator}}") return <RoiCalculator />;
       return <p>{children}</p>;
     },
     a: ({ href = "", children }) => {
-      const isExternal = /^https?:\/\//i.test(href);
-
-      if (isExternal) {
+      if (/^https?:\/\//i.test(href)) {
         return (
           <a href={href} target="_blank" rel="noopener noreferrer">
             {children}
-            <span className="article-link__external" aria-hidden="true">
-              ↗
-            </span>
             <span className="sr-only"> (abre em uma nova aba)</span>
           </a>
         );
       }
-
-      if (href.startsWith("/")) {
-        return <Link href={href}>{children}</Link>;
-      }
-
+      if (href.startsWith("/")) return <Link href={href}>{children}</Link>;
       return <a href={href}>{children}</a>;
     },
-    blockquote: ({ children }) => (
-      <blockquote className="article-callout">{children}</blockquote>
-    ),
-    ul: ({ children }) => <ul className="article-list">{children}</ul>,
-    ol: ({ children }) => (
-      <ol className="article-list article-list--ordered">{children}</ol>
-    ),
-    li: ({ children }) => <li>{children}</li>,
+    blockquote: ({ children }) => <blockquote className="rd-quote">{children}</blockquote>,
     table: ({ children }) => (
-      <div className="article-table" tabIndex={0} role="region" aria-label="Tabela do artigo">
+      <div className="rd-table" tabIndex={0} role="region" aria-label="Tabela do artigo">
         <table>{children}</table>
       </div>
     ),
-    thead: ({ children }) => <thead>{children}</thead>,
-    tbody: ({ children }) => <tbody>{children}</tbody>,
-    tr: ({ children }) => <tr>{children}</tr>,
     th: ({ children }) => <th scope="col">{children}</th>,
-    td: ({ children }) => <td>{children}</td>,
-    pre: ({ children }) => <pre className="article-code-block">{children}</pre>,
-    code: ({ className, children }) => (
-      <code className={className}>{children}</code>
-    ),
-    hr: () => <hr className="article-divider" />,
+    hr: () => <hr className="rd-rule" />,
   };
 }
 
-function ArticleCta({ post }: { post: BlogPost }) {
+export function QuickAnswer({ post, article }: { post: BlogPost; article: PreparedArticle }) {
+  if (!article.quickAnswer) return null;
   return (
-    <section className="article-cta" aria-labelledby="article-cta-title">
-      <span>Do conteúdo ao contexto real</span>
-      <h2 id="article-cta-title">Sua decisão precisa de evidência, não de promessa.</h2>
-      <p>
-        Quer aplicar os princípios de {post.category.toLocaleLowerCase("pt-BR")} ao
-        seu negócio? A Korventi ajuda a transformar processo, restrição e objetivo
-        em uma direção técnica mensurável.
-      </p>
-      <Link href="/#contato">
-        Conversar sobre um projeto
-        <span aria-hidden="true">↗</span>
-      </Link>
+    <section className="rd-answer" aria-labelledby="resposta-rapida">
+      <h2 id="resposta-rapida">Resposta rápida</h2>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents(post)}>
+        {article.quickAnswer}
+      </ReactMarkdown>
     </section>
   );
 }
 
-function AuthorBox() {
+export function AuthorCard({ heading = "Sobre o autor" }: { heading?: string }) {
   return (
-    <section className="article-author" aria-labelledby="article-author-name">
-      <div className="article-author__identity">
-        <span>Sobre o autor</span>
-        <h2 id="article-author-name">
+    <section className="rd-author" aria-labelledby="rd-author-name">
+      <Image
+        className="rd-author__photo"
+        src={authorProfile.photo}
+        alt={authorProfile.name}
+        width={112}
+        height={140}
+        sizes="112px"
+      />
+      <div>
+        <span className="rd-kicker">{heading}</span>
+        <h2 id="rd-author-name">
           <Link href={authorProfile.path}>{authorProfile.name}</Link>
         </h2>
+        <p className="rd-author__role">
+          {authorProfile.role} · {authorProfile.company}
+        </p>
         <p>{authorProfile.shortBio}</p>
+        <nav className="rd-author__links" aria-label={`Perfis de ${authorProfile.name}`}>
+          <a href={authorProfile.links.linkedin} target="_blank" rel="noopener noreferrer me">LinkedIn</a>
+          <a href={authorProfile.links.github} target="_blank" rel="noopener noreferrer me">GitHub</a>
+          <a href={authorProfile.links.instagram} target="_blank" rel="noopener noreferrer me">Instagram</a>
+        </nav>
       </div>
-      <nav className="article-author__links" aria-label={`Redes de ${authorProfile.name}`}>
-        <a href={authorProfile.links.linkedin} target="_blank" rel="noopener noreferrer">
-          LinkedIn <span aria-hidden="true">↗</span>
-        </a>
-        <a href={authorProfile.links.github} target="_blank" rel="noopener noreferrer">
-          GitHub <span aria-hidden="true">↗</span>
-        </a>
-        <a href={authorProfile.links.instagram} target="_blank" rel="noopener noreferrer">
-          Instagram <span aria-hidden="true">↗</span>
-        </a>
-      </nav>
     </section>
   );
 }
 
-export function ArticleContent({ post, article }: ArticleContentProps) {
-  const components = createMarkdownComponents(post);
-
+export function ArticleContent({ post, article }: { post: BlogPost; article: PreparedArticle }) {
+  const components = markdownComponents(post);
   return (
     <>
-      <div className="article-markdown article-prose">
+      <div className="rd-prose">
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
           {article.main}
         </ReactMarkdown>
       </div>
 
-      <ArticleCta post={post} />
-      <AuthorBox />
+      <AuthorCard />
+
+      <aside className="rd-cta" aria-labelledby="rd-cta-title">
+        <h2 id="rd-cta-title">Quer aplicar isso no seu negócio?</h2>
+        <p>
+          A Korventi parte do seu processo para definir o que vale construir, com {authorProfile.name} na
+          direção técnica.
+        </p>
+        <Link className="rd-button" href="/#contato">
+          Conversar sobre um projeto
+        </Link>
+      </aside>
 
       {article.references && (
-        <section className="article-references" aria-label="Fontes e referências do artigo">
+        <section className="rd-sources" aria-label="Fontes e referências do artigo">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
             {article.references}
           </ReactMarkdown>

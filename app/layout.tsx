@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
-import { SITE_URL } from "@/data/site";
+import { BRAND_COLORS, SITE_URL } from "@/data/site";
 import "./globals.css";
 import "./refinement.css";
 
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | Korventi Technologies",
   },
   description:
-    "Software, sistemas, inteligência artificial e automações sob medida, construídos a partir do núcleo do seu negócio.",
+    "Software, sistemas, inteligência artificial e automações sob medida em Cuiabá-MT, com direção técnica de Matheus Lobo Camara.",
   applicationName: "Korventi Technologies",
   authors: [
     {
@@ -95,7 +95,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#050505",
+  themeColor: BRAND_COLORS.ink,
   colorScheme: "dark",
 };
 

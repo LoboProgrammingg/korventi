@@ -2,32 +2,38 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArticleContent } from "@/components/article-content";
-import { ArticleExperience } from "@/components/article-experience";
+import { ArticleContent, QuickAnswer } from "@/components/article-content";
+import { ArticleCover } from "@/components/blog/article-cover";
+import { ShareButton, TocTracker } from "@/components/blog/article-tools";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AUTHOR_PATH, authorProfile } from "@/data/author";
-import {
-  blogPosts,
-  getBlogPost,
-  getRelatedBlogPosts,
-} from "@/data/blog";
-import { SITE_URL } from "@/data/site";
+import { blogPosts, getBlogPost, getRelatedBlogPosts } from "@/data/blog";
 import { loadPreparedArticle } from "@/lib/blog-content";
+import {
+  absoluteUrl,
+  BLOG_ID,
+  breadcrumbSchema,
+  jsonLd,
+  ORGANIZATION_ID,
+  organizationSchema,
+  PERSON_ID,
+  personSchema,
+} from "@/lib/schema";
+import "../blog.css";
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const absoluteUrl = (path: string) => `${SITE_URL}${path}`;
+const longDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const formatDate = (iso: string) => longDate.format(new Date(`${iso}T00:00:00Z`));
 
 export function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: ArticlePageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
   if (!post) return {};
@@ -36,7 +42,8 @@ export async function generateMetadata({
   const authorUrl = absoluteUrl(AUTHOR_PATH);
 
   return {
-    title: post.seoTitle,
+    // seoTitles are written to ~55 characters; the site suffix would push them past what results show
+    title: { absolute: post.seoTitle },
     description: post.metaDescription,
     keywords: post.keywords,
     authors: [{ name: authorProfile.name, url: authorUrl }],
@@ -47,19 +54,13 @@ export async function generateMetadata({
     robots: {
       index: true,
       follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
     },
     openGraph: {
       title: post.seoTitle,
       description: post.metaDescription,
       url: canonical,
-      siteName: "Korventi Technologies",
+      siteName: authorProfile.company,
       locale: "pt_BR",
       type: "article",
       publishedTime: post.publishedAt,
@@ -67,20 +68,11 @@ export async function generateMetadata({
       authors: [authorUrl],
       section: post.category,
       tags: post.keywords,
-      images: [
-        {
-          url: absoluteUrl(post.images.hero),
-          width: 1536,
-          height: 864,
-          alt: post.images.alt,
-        },
-      ],
     },
     twitter: {
       card: "summary_large_image",
       title: post.seoTitle,
       description: post.metaDescription,
-      images: [{ url: absoluteUrl(post.images.hero), alt: post.images.alt }],
     },
   };
 }
@@ -92,172 +84,110 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   const article = loadPreparedArticle(post);
   const relatedPosts = getRelatedBlogPosts(post);
-  const currentIndex = blogPosts.findIndex((item) => item.slug === post.slug);
-  const nextPost = blogPosts[(currentIndex + 1) % blogPosts.length];
   const canonical = absoluteUrl(`/blog/${post.slug}`);
-  const authorId = `${absoluteUrl(AUTHOR_PATH)}#person`;
 
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BlogPosting",
-        "@id": `${canonical}#article`,
-        headline: post.title,
-        alternativeHeadline: post.seoTitle,
-        description: post.metaDescription,
-        image: [
-          absoluteUrl(post.images.square),
-          absoluteUrl(post.images.fourThree),
-          absoluteUrl(post.images.hero),
-        ],
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
-        inLanguage: "pt-BR",
-        wordCount: article.wordCount,
-        keywords: post.keywords.join(", "),
-        articleSection: post.category,
-        mainEntityOfPage: { "@id": canonical },
-        author: {
-          "@type": "Person",
-          "@id": authorId,
-          name: authorProfile.name,
-          alternateName: authorProfile.alternateName,
-          url: absoluteUrl(AUTHOR_PATH),
-          sameAs: authorProfile.sameAs,
-        },
-        publisher: {
-          "@type": "Organization",
-          "@id": `${SITE_URL}/#organization`,
-          name: authorProfile.company,
-          url: SITE_URL,
-          logo: {
-            "@type": "ImageObject",
-            url: absoluteUrl("/brand/korventi-monogram-copper.webp"),
-            width: 471,
-            height: 459,
-          },
-        },
-        isPartOf: {
-          "@type": "Blog",
-          "@id": `${SITE_URL}/blog#blog`,
-          name: "Caderno Korventi",
-          url: `${SITE_URL}/blog`,
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${canonical}#breadcrumbs`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Início",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Caderno Korventi",
-            item: `${SITE_URL}/blog`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: post.title,
-            item: canonical,
-          },
-        ],
-      },
-      ...(article.faqs.length
-        ? [
-            {
-              "@type": "FAQPage",
-              "@id": `${canonical}#faq`,
-              mainEntity: article.faqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.question,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: faq.answer,
-                },
-              })),
-            },
-          ]
-        : []),
-    ],
-  };
+  const structuredData = jsonLd([
+    {
+      "@type": "BlogPosting",
+      "@id": `${canonical}#article`,
+      headline: post.title,
+      alternativeHeadline: post.seoTitle,
+      description: post.metaDescription,
+      abstract: post.excerpt,
+      url: canonical,
+      mainEntityOfPage: canonical,
+      image: `${canonical}/opengraph-image`,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      inLanguage: "pt-BR",
+      articleSection: post.category,
+      keywords: post.keywords,
+      wordCount: article.wordCount,
+      author: { "@id": PERSON_ID },
+      publisher: { "@id": ORGANIZATION_ID },
+      isPartOf: { "@id": BLOG_ID },
+    },
+    personSchema,
+    organizationSchema,
+    breadcrumbSchema([
+      { name: "Início", path: "/" },
+      { name: "Caderno Korventi", path: "/blog" },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ]),
+  ]);
 
   return (
-    <div className="editorial-root article-page">
-      <a className="skip-link" href="#article-copy">
+    <div className="reading">
+      <a className="skip-link" href="#artigo">
         Ir para o artigo
       </a>
       <SiteHeader />
-      <main id="article-content">
+      <main id="topo">
         <article>
-          <header id="article-top" className="article-hero">
-            <ArticleExperience title={post.title} />
-            <div className="article-hero__content page-shell">
-              <nav className="article-breadcrumb" aria-label="Navegação estrutural">
-                <Link href="/">Início</Link>
-                <span aria-hidden="true">/</span>
-                <Link href="/blog">Caderno</Link>
-                <span aria-hidden="true">/</span>
-                <span>{post.number}</span>
-              </nav>
+          <header className="rd-head page-shell">
+            <nav className="rd-crumbs" aria-label="Navegação estrutural">
+              <Link href="/">Início</Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/blog">Caderno</Link>
+              <span aria-hidden="true">/</span>
+              <span>{post.category}</span>
+            </nav>
 
-              <div className="article-hero__meta">
-                <span>{post.number}</span>
-                <span>{post.category}</span>
-                <span>{post.readingTime} de leitura</span>
-              </div>
+            <p className="rd-meta">
+              <span>{post.category}</span>
+              <span>{post.readingTime} de leitura</span>
+            </p>
+            <h1>{post.title}</h1>
+            <p className="rd-dek">{post.excerpt}</p>
 
-              <h1>{post.title}</h1>
-
-              <div className="article-hero__summary">
-                <Link className="article-hero__byline" href={AUTHOR_PATH}>
-                  <span>Por</span>
-                  <strong>{authorProfile.name}</strong>
-                  <small>{authorProfile.role}</small>
-                </Link>
-                <p>{post.excerpt}</p>
-              </div>
-            </div>
-
-            <figure className="article-hero__media">
+            <div className="rd-byline">
               <Image
-                src={post.images.hero}
-                alt={post.images.alt}
-                fill
-                priority
-                sizes="100vw"
+                className="rd-byline__photo"
+                src={authorProfile.photo}
+                alt=""
+                width={56}
+                height={56}
+                sizes="56px"
               />
-              <figcaption>
-                <span>Imagem editorial / Korventi</span>
-                <span>{post.category}</span>
-              </figcaption>
-            </figure>
+              <div className="rd-byline__who">
+                <span>Por</span>
+                <Link href={AUTHOR_PATH} rel="author">
+                  {authorProfile.name}
+                </Link>
+                <small>
+                  {authorProfile.role} · {authorProfile.company}
+                </small>
+              </div>
+              <dl className="rd-dates">
+                <div>
+                  <dt>Publicado</dt>
+                  <dd>
+                    <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Atualizado</dt>
+                  <dd>
+                    <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+                  </dd>
+                </div>
+              </dl>
+              <ShareButton title={post.title} />
+            </div>
           </header>
 
-          <div className="article-body page-shell" data-article-root>
-            <aside className="article-sidebar" aria-label="Informações e sumário">
-              <div className="article-sidebar__facts">
-                <span>Publicado</span>
-                <time dateTime={post.publishedAt}>{post.dateLabel}</time>
-                <span>Autoria</span>
-                <Link href={AUTHOR_PATH}>{authorProfile.name}</Link>
-                <span>Extensão</span>
-                <p>{article.wordCount.toLocaleString("pt-BR")} palavras</p>
-              </div>
+          <div className="rd-cover page-shell">
+            <ArticleCover post={post} />
+          </div>
 
-              <nav className="article-toc" aria-label="Sumário do artigo">
-                <span>Neste guia</span>
+          <div className="rd-layout page-shell">
+            <aside className="rd-aside">
+              <nav className="rd-toc" aria-label="Sumário do artigo">
+                <p>Neste artigo</p>
                 <ol>
-                  {article.toc.map((item, index) => (
+                  {article.toc.map((item) => (
                     <li key={item.id}>
                       <a href={`#${item.id}`} data-toc-link>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
                         {item.label}
                       </a>
                     </li>
@@ -266,68 +196,46 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               </nav>
             </aside>
 
-            <div className="article-reading">
-              <details className="article-toc-mobile">
-                <summary>Sumário deste guia</summary>
+            <div className="rd-main" id="artigo">
+              <QuickAnswer post={post} article={article} />
+              <details className="rd-toc-mobile">
+                <summary>Neste artigo</summary>
                 <ol>
-                  {article.toc.map((item, index) => (
+                  {article.toc.map((item) => (
                     <li key={item.id}>
-                      <a href={`#${item.id}`}>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        {item.label}
-                      </a>
+                      <a href={`#${item.id}`}>{item.label}</a>
                     </li>
                   ))}
                 </ol>
               </details>
-              <div id="article-copy">
-                <ArticleContent post={post} article={article} />
-              </div>
+              <ArticleContent post={post} article={article} />
             </div>
           </div>
         </article>
 
-        <section className="article-related" aria-labelledby="related-title">
-          <div className="page-shell">
-            <div className="article-related__heading">
-              <span>Continue a investigação</span>
-              <h2 id="related-title">Leituras relacionadas</h2>
+        {relatedPosts.length > 0 && (
+          <section className="rd-related" aria-labelledby="rd-related-title">
+            <div className="page-shell">
+              <h2 id="rd-related-title">Leia também</h2>
+              <div className="rd-related__grid">
+                {relatedPosts.map((related) => (
+                  <Link className="post-card" href={`/blog/${related.slug}`} key={related.slug}>
+                    <ArticleCover post={related} size="card" />
+                    <span className="post-card__meta">
+                      {related.category} · {related.readingTime}
+                    </span>
+                    <h3>{related.title}</h3>
+                    <p>{related.excerpt}</p>
+                  </Link>
+                ))}
+              </div>
             </div>
-            <div className="article-related__grid">
-              {relatedPosts.map((related) => (
-                <Link href={`/blog/${related.slug}`} key={related.slug}>
-                  <div className="article-related__media">
-                    <Image
-                      src={related.images.fourThree}
-                      alt={related.images.alt}
-                      fill
-                      sizes="(max-width: 760px) 100vw, 50vw"
-                    />
-                  </div>
-                  <span>{related.category} · {related.readingTime}</span>
-                  <h3>{related.title}</h3>
-                  <p>Por {authorProfile.name}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="article-next" aria-labelledby="next-article-title">
-          <Link href={`/blog/${nextPost.slug}`} className="page-shell">
-            <span>Próxima leitura / {nextPost.number}</span>
-            <h2 id="next-article-title">{nextPost.title}</h2>
-            <span aria-hidden="true">↗</span>
-          </Link>
-        </section>
+          </section>
+        )}
       </main>
-      <SiteFooter backToTopHref="#article-top" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <SiteFooter backToTopHref="#topo" />
+      <TocTracker />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
     </div>
   );
 }

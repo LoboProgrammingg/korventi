@@ -71,7 +71,7 @@ export function SiteHeader() {
     <>
       <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
         <Link className="site-header__brand" href="/#inicio" aria-label="Korventi — início">
-          <BrandLogo priority />
+          <BrandLogo />
         </Link>
         <div className="site-header__actions">
           <a

@@ -1,60 +1,31 @@
-import { SiteExperience } from "@/components/site-experience";
-import { AUTHOR_PATH, authorProfile } from "@/data/author";
-import { SITE_URL, socialLinks } from "@/data/site";
+import { Archivo } from "next/font/google";
+import { HomeExperience } from "@/components/home/home-experience";
+import { BLOG_ID, jsonLd, ORGANIZATION_ID, organizationSchema, PERSON_ID, personSchema, WEBSITE_ID } from "@/lib/schema";
+import { SITE_URL } from "@/data/site";
+import "./home.css";
 
-const publicProfiles = socialLinks
-  .filter((link) => link.external)
-  .map((link) => link.href);
-const authorUrl = `${SITE_URL}${AUTHOR_PATH}`;
-const personId = `${authorUrl}#person`;
+/* Poster face, home only: its width axis drives the wordmark the hero scene copies. */
+const poster = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-poster",
+  display: "swap",
+});
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Korventi Technologies",
-      url: SITE_URL,
-      slogan: "Tecnologia que entende o seu negócio.",
-      description:
-        "Empresa de software, sistemas, inteligência artificial e automações sob medida.",
-      founder: { "@id": personId },
-    },
-    {
-      "@type": "Person",
-      "@id": personId,
-      name: authorProfile.name,
-      alternateName: authorProfile.alternateName,
-      url: authorUrl,
-      jobTitle: authorProfile.role,
-      description:
-        "Responsável pela direção técnica da Korventi Technologies, com atuação em engenharia, produto e inteligência artificial.",
-      worksFor: { "@id": `${SITE_URL}/#organization` },
-      sameAs: publicProfiles,
-      knowsAbout: authorProfile.knowsAbout,
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      name: "Korventi Technologies",
-      url: SITE_URL,
-      inLanguage: "pt-BR",
-      publisher: { "@id": `${SITE_URL}/#organization` },
-      author: { "@id": personId },
-      hasPart: { "@id": `${SITE_URL}/blog#blog` },
-    },
-    {
-      "@type": "Blog",
-      "@id": `${SITE_URL}/blog#blog`,
-      name: "Caderno Korventi",
-      url: `${SITE_URL}/blog`,
-      inLanguage: "pt-BR",
-      publisher: { "@id": `${SITE_URL}/#organization` },
-      author: { "@id": personId },
-    },
-  ],
-};
+const structuredData = jsonLd([
+  organizationSchema,
+  personSchema,
+  {
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    name: "Korventi Technologies",
+    url: SITE_URL,
+    inLanguage: "pt-BR",
+    publisher: { "@id": ORGANIZATION_ID },
+    author: { "@id": PERSON_ID },
+    hasPart: { "@id": BLOG_ID },
+  },
+]);
 
 export default function Home() {
   return (
@@ -62,10 +33,10 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          __html: structuredData,
         }}
       />
-      <SiteExperience />
+      <HomeExperience className={poster.variable} />
     </>
   );
 }

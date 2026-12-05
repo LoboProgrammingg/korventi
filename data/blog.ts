@@ -1,11 +1,3 @@
-export type BlogImages = {
-  hero: string;
-  card: string;
-  square: string;
-  fourThree: string;
-  alt: string;
-};
-
 export type BlogPost = {
   slug: string;
   number: string;
@@ -20,7 +12,6 @@ export type BlogPost = {
   wordCount: number;
   readingTime: string;
   keywords: string[];
-  images: BlogImages;
   relatedSlugs: string[];
   homeOrder?: number;
 };
@@ -32,16 +23,16 @@ const rawBlogPosts: BlogPostInput[] = [
     slug: "software-nao-comeca-no-codigo",
     number: "01",
     title: "Software não começa no código: como planejar um sistema sob medida",
-    seoTitle: "Como planejar um sistema sob medida antes do código",
+    seoTitle: "Como planejar um sistema sob medida: guia passo a passo",
     excerpt:
-      "Um guia prático para transformar um problema operacional em um sistema sob medida com objetivo, escopo, métricas e riscos claros.",
+      "Guia prático para planejar um sistema sob medida: problema, processo atual, custo, métricas, MVP e riscos definidos antes da primeira decisão de arquitetura.",
     metaDescription:
-      "Aprenda a diagnosticar processos, medir o custo do problema, definir o MVP e planejar um sistema sob medida sem começar pela tecnologia.",
+      "Como planejar um sistema sob medida: mapeie o processo atual, calcule o custo do problema, defina métricas e o MVP e só então escolha a arquitetura.",
     category: "Produto & estratégia",
     publishedAt: "2026-07-31",
-    updatedAt: "2026-07-31",
+    updatedAt: "2026-12-05",
     dateLabel: "31 jul. 2026",
-    wordCount: 2497,
+    wordCount: 2746,
     keywords: [
       "sistema sob medida",
       "desenvolvimento de software sob medida",
@@ -50,13 +41,6 @@ const rawBlogPosts: BlogPostInput[] = [
       "mapeamento de processos",
       "escopo de MVP",
     ],
-    images: {
-      hero: "/blog/software-nao-comeca-no-codigo/cover-16x9.webp",
-      card: "/blog/software-nao-comeca-no-codigo/cover-4x5.webp",
-      square: "/blog/software-nao-comeca-no-codigo/cover-1x1.webp",
-      fourThree: "/blog/software-nao-comeca-no-codigo/cover-4x3.webp",
-      alt: "Camadas arquitetônicas convergem para um núcleo cobre, representando o diagnóstico anterior ao desenvolvimento de software",
-    },
     relatedSlugs: [
       "software-sob-medida-ou-sistema-pronto",
       "automacao-de-processos-como-calcular-roi",
@@ -68,14 +52,14 @@ const rawBlogPosts: BlogPostInput[] = [
     title: "IA útil vive dentro do processo: como implementar inteligência artificial na empresa",
     seoTitle: "Como implementar inteligência artificial na empresa",
     excerpt:
-      "Como escolher um caso de uso, desenhar dados e controles, avaliar qualidade e levar inteligência artificial do piloto à operação.",
+      "Guia para escolher um caso de uso real, desenhar dados e controles, avaliar a qualidade e levar a inteligência artificial do piloto à operação com responsabilidade.",
     metaDescription:
-      "Veja como implementar IA na empresa: caso de uso, dados, arquitetura, human-in-the-loop, LGPD, segurança, avaliação e produção.",
+      "Como implementar inteligência artificial na empresa: caso de uso, dados, arquitetura, supervisão humana, LGPD, segurança, avaliação e passagem à produção.",
     category: "Inteligência artificial",
     publishedAt: "2026-07-31",
-    updatedAt: "2026-07-31",
+    updatedAt: "2026-12-05",
     dateLabel: "31 jul. 2026",
-    wordCount: 2430,
+    wordCount: 2730,
     keywords: [
       "inteligência artificial nas empresas",
       "como implementar inteligência artificial",
@@ -84,13 +68,6 @@ const rawBlogPosts: BlogPostInput[] = [
       "IA generativa nas empresas",
       "governança de IA",
     ],
-    images: {
-      hero: "/blog/ia-util-vive-dentro-do-processo/cover-16x9.webp",
-      card: "/blog/ia-util-vive-dentro-do-processo/cover-4x5.webp",
-      square: "/blog/ia-util-vive-dentro-do-processo/cover-1x1.webp",
-      fourThree: "/blog/ia-util-vive-dentro-do-processo/cover-4x3.webp",
-      alt: "Filamentos de inteligência passam por camadas de validação e supervisão antes de acionar um processo operacional",
-    },
     relatedSlugs: [
       "automacao-de-processos-como-calcular-roi",
       "escala-e-uma-decisao-de-arquitetura",
@@ -101,16 +78,16 @@ const rawBlogPosts: BlogPostInput[] = [
     slug: "escala-e-uma-decisao-de-arquitetura",
     number: "03",
     title: "Escala é uma decisão de arquitetura: como construir sistemas que crescem",
-    seoTitle: "Arquitetura escalável: como construir sistemas que crescem",
+    seoTitle: "Arquitetura escalável: guia para sistemas que crescem",
     excerpt:
-      "Uma arquitetura cresce de forma saudável quando preserva clareza, confiabilidade, capacidade de mudança e viabilidade econômica.",
+      "Escalar é crescer sem perder clareza, confiabilidade e viabilidade econômica. Veja como escolher entre monólito modular e microsserviços, medir gargalos e evoluir a arquitetura com evidência.",
     metaDescription:
-      "Entenda arquitetura escalável com modularidade, métricas, cache, filas, observabilidade, confiabilidade e controle de custos.",
+      "Arquitetura escalável: defina o crescimento esperado, modularize o domínio, meça gargalos e use cache, filas e observabilidade com o custo sob controle.",
     category: "Engenharia",
     publishedAt: "2026-07-31",
-    updatedAt: "2026-07-31",
+    updatedAt: "2026-12-05",
     dateLabel: "31 jul. 2026",
-    wordCount: 2760,
+    wordCount: 3071,
     keywords: [
       "arquitetura escalável",
       "como escalar um sistema",
@@ -119,13 +96,6 @@ const rawBlogPosts: BlogPostInput[] = [
       "observabilidade de sistemas",
       "escalabilidade de software",
     ],
-    images: {
-      hero: "/blog/escala-e-uma-decisao-de-arquitetura/cover-16x9.webp",
-      card: "/blog/escala-e-uma-decisao-de-arquitetura/cover-4x5.webp",
-      square: "/blog/escala-e-uma-decisao-de-arquitetura/cover-1x1.webp",
-      fourThree: "/blog/escala-e-uma-decisao-de-arquitetura/cover-4x3.webp",
-      alt: "Núcleo modular em grafite expande conexões cobre para novos componentes sem perder sua estrutura central",
-    },
     relatedSlugs: [
       "software-nao-comeca-no-codigo",
       "ia-util-vive-dentro-do-processo",
@@ -135,16 +105,16 @@ const rawBlogPosts: BlogPostInput[] = [
     slug: "software-sob-medida-ou-sistema-pronto",
     number: "04",
     title: "Software sob medida ou sistema pronto: como escolher sem desperdiçar investimento",
-    seoTitle: "Software sob medida ou sistema pronto: como escolher",
+    seoTitle: "Software sob medida ou sistema pronto: guia de decisão",
     excerpt:
-      "Compare SaaS, sistemas configuráveis, low-code e software próprio por estratégia, custo total, integração, dados e risco.",
+      "Comprar ou construir quase nunca é uma escolha binária. Veja como comparar SaaS, sistemas configuráveis, low-code e software sob medida por custo total, integração, dados, segurança e saída.",
     metaDescription:
-      "Compare SaaS, sistemas configuráveis, low-code e software sob medida usando estratégia, TCO, integração, dados e segurança.",
+      "Software sob medida ou sistema pronto? Compare SaaS, low-code e sob medida por TCO, integração, dados, segurança, tempo até o valor e saída.",
     category: "Produto & estratégia",
     publishedAt: "2026-07-31",
-    updatedAt: "2026-07-31",
+    updatedAt: "2026-12-05",
     dateLabel: "31 jul. 2026",
-    wordCount: 2894,
+    wordCount: 3284,
     keywords: [
       "software sob medida ou sistema pronto",
       "sistema pronto ou personalizado",
@@ -153,13 +123,6 @@ const rawBlogPosts: BlogPostInput[] = [
       "custo total de software",
       "como escolher um sistema para empresa",
     ],
-    images: {
-      hero: "/blog/software-sob-medida-ou-sistema-pronto/cover-16x9.webp",
-      card: "/blog/software-sob-medida-ou-sistema-pronto/cover-4x5.webp",
-      square: "/blog/software-sob-medida-ou-sistema-pronto/cover-1x1.webp",
-      fourThree: "/blog/software-sob-medida-ou-sistema-pronto/cover-4x3.webp",
-      alt: "Dois caminhos tecnológicos, um padronizado e outro modular, encontram um núcleo de decisão em cobre",
-    },
     relatedSlugs: [
       "software-nao-comeca-no-codigo",
       "automacao-de-processos-como-calcular-roi",
@@ -170,16 +133,16 @@ const rawBlogPosts: BlogPostInput[] = [
     slug: "automacao-de-processos-como-calcular-roi",
     number: "05",
     title: "Automação de processos: como mapear gargalos, priorizar e calcular ROI",
-    seoTitle: "Automação de processos: como calcular o ROI",
+    seoTitle: "Automação de processos: como calcular ROI e payback",
     excerpt:
-      "Mapeie o processo real, encontre gargalos, escolha o que automatizar e calcule economia, payback e ROI com transparência.",
+      "Mapeie o processo real, encontre a causa do gargalo, escolha o que automatizar e calcule economia, payback e ROI de 12 meses com premissas que você consegue auditar.",
     metaDescription:
-      "Aprenda a mapear processos, encontrar gargalos, escolher o que automatizar e calcular economia, payback e ROI com premissas claras.",
+      "Automação de processos na prática: mapeie gargalos, priorize o que automatizar e calcule economia, payback e ROI com premissas transparentes e cenários.",
     category: "Automação & estratégia",
     publishedAt: "2026-07-31",
-    updatedAt: "2026-07-31",
+    updatedAt: "2026-12-05",
     dateLabel: "31 jul. 2026",
-    wordCount: 2565,
+    wordCount: 2925,
     keywords: [
       "automação de processos",
       "como automatizar processos",
@@ -189,13 +152,6 @@ const rawBlogPosts: BlogPostInput[] = [
       "cálculo de payback",
       "automação empresarial",
     ],
-    images: {
-      hero: "/blog/automacao-de-processos-como-calcular-roi/cover-16x9.webp",
-      card: "/blog/automacao-de-processos-como-calcular-roi/cover-4x5.webp",
-      square: "/blog/automacao-de-processos-como-calcular-roi/cover-1x1.webp",
-      fourThree: "/blog/automacao-de-processos-como-calcular-roi/cover-4x3.webp",
-      alt: "Etapas fragmentadas convergem por um núcleo cobre e seguem como fluxo operacional contínuo e mensurável",
-    },
     relatedSlugs: [
       "ia-util-vive-dentro-do-processo",
       "software-sob-medida-ou-sistema-pronto",
@@ -206,16 +162,16 @@ const rawBlogPosts: BlogPostInput[] = [
     slug: "ddd-domain-driven-design-arquitetura-e-software",
     number: "06",
     title: "Domain-Driven Design (DDD): como estruturar softwares complexos a partir do negócio",
-    seoTitle: "Domain-Driven Design (DDD): guia de arquitetura com Eric Evans",
+    seoTitle: "Domain-Driven Design (DDD): o que é e como aplicar",
     excerpt:
-      "Um guia prático e rigoroso baseado na obra de Eric Evans para modelar softwares complexos usando Linguagem Ubíqua, Bounded Contexts, Agregados, Entidades e Arquitetura em Camadas.",
+      "Entenda o Domain-Driven Design de Eric Evans: Linguagem Ubíqua, Bounded Contexts, Agregados, Entidades e Arquitetura em Camadas, e quando vale a pena aplicá-lo.",
     metaDescription:
-      "Entenda Domain-Driven Design (DDD) de Eric Evans: Linguagem Ubíqua, Contextos Delimitados, Agregados, Entidades, Objetos de Valor e Arquitetura em Camadas sem dogmas.",
+      "Domain-Driven Design (DDD) de Eric Evans na prática: Linguagem Ubíqua, Contextos Delimitados, Agregados, Entidades e Arquitetura em Camadas, com exemplos.",
     category: "Engenharia",
     publishedAt: "2026-08-03",
-    updatedAt: "2026-08-03",
+    updatedAt: "2026-12-05",
     dateLabel: "3 ago. 2026",
-    wordCount: 2950,
+    wordCount: 2698,
     keywords: [
       "Domain-Driven Design",
       "DDD Eric Evans",
@@ -225,13 +181,6 @@ const rawBlogPosts: BlogPostInput[] = [
       "arquitetura de software",
       "modelagem de domínio",
     ],
-    images: {
-      hero: "/blog/ddd-domain-driven-design-arquitetura-e-software/cover-16x9.webp",
-      card: "/blog/ddd-domain-driven-design-arquitetura-e-software/cover-4x5.webp",
-      square: "/blog/ddd-domain-driven-design-arquitetura-e-software/cover-1x1.webp",
-      fourThree: "/blog/ddd-domain-driven-design-arquitetura-e-software/cover-4x3.webp",
-      alt: "Esquema geométrico em fundo escuro com anéis concêntricos e nós em cobre representando a modelagem de domínio com Domain-Driven Design",
-    },
     relatedSlugs: [
       "escala-e-uma-decisao-de-arquitetura",
       "software-nao-comeca-no-codigo",

@@ -1,243 +1,152 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { ArticleCover } from "@/components/blog/article-cover";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AUTHOR_PATH, authorProfile } from "@/data/author";
 import { blogPosts } from "@/data/blog";
-import { SITE_URL } from "@/data/site";
+import { projects, WHATSAPP_URL } from "@/data/site";
+import { absoluteUrl, breadcrumbSchema, jsonLd, organizationSchema, PERSON_ID, personSchema, WEBSITE_ID } from "@/lib/schema";
+import "../../blog/blog.css";
 
-const AUTHOR_URL = `${SITE_URL}${AUTHOR_PATH}`;
-const PERSON_ID = `${AUTHOR_URL}#person`;
-const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+const AUTHOR_URL = absoluteUrl(AUTHOR_PATH);
+const TITLE = `${authorProfile.name} — ${authorProfile.role}`;
+const DESCRIPTION = `${authorProfile.name}, ${authorProfile.role}, conduz a direção técnica da ${authorProfile.company} em ${authorProfile.location.city}-${authorProfile.location.region}: software, arquitetura, IA e automação.`;
+const [firstName, ...lastNames] = authorProfile.name.split(" ");
+
+/* Where he leads as CTO comes from the same portfolio data the home shows. */
+const ctoProjects = projects.filter((project) => project.role === "CTO");
 
 export const metadata: Metadata = {
-  title: "Matheus Lobo Camara — CTO e Software Engineer",
-  description:
-    "Conheça Matheus Lobo Camara, CTO e Software Engineer à frente da direção técnica da Korventi Technologies, com atuação em software, produto e inteligência artificial.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   authors: [{ name: authorProfile.name, url: AUTHOR_URL }],
   creator: authorProfile.name,
   alternates: { canonical: AUTHOR_URL },
-  keywords: [
-    "Matheus Lobo Camara",
-    "Matheus Lobo",
-    "CTO",
-    "Software Engineer",
-    "engenharia de software",
-    "inteligência artificial",
-    "Korventi Technologies",
-  ],
+  keywords: [authorProfile.name, ...authorProfile.alternateName, "CTO", "Software Engineer", authorProfile.company, authorProfile.location.city],
   openGraph: {
     type: "profile",
     locale: "pt_BR",
     url: AUTHOR_URL,
-    title: "Matheus Lobo Camara — CTO e Software Engineer",
-    description:
-      "Direção técnica, engenharia, produto e inteligência artificial na Korventi Technologies.",
-    firstName: "Matheus",
-    lastName: "Lobo Camara",
-    username: "matheuslobo",
+    title: TITLE,
+    description: DESCRIPTION,
+    firstName,
+    lastName: lastNames.join(" "),
+    images: [{ url: absoluteUrl(authorProfile.photo), alt: authorProfile.name }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Matheus Lobo Camara — CTO e Software Engineer",
-    description:
-      "Direção técnica, engenharia, produto e inteligência artificial na Korventi Technologies.",
-  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [absoluteUrl(authorProfile.photo)] },
 };
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "ProfilePage",
-      "@id": `${AUTHOR_URL}#webpage`,
-      url: AUTHOR_URL,
-      name: "Matheus Lobo Camara — CTO e Software Engineer",
-      description:
-        "Perfil profissional de Matheus Lobo Camara, CTO e Software Engineer à frente da direção técnica da Korventi Technologies.",
-      inLanguage: "pt-BR",
-      isPartOf: { "@id": `${SITE_URL}/#website` },
-      mainEntity: { "@id": PERSON_ID },
-    },
-    {
-      "@type": "Person",
-      "@id": PERSON_ID,
-      name: authorProfile.name,
-      alternateName: authorProfile.alternateName,
-      url: AUTHOR_URL,
-      jobTitle: "CTO e Software Engineer",
-      description:
-        "Responsável pela direção técnica da Korventi Technologies, com atuação em engenharia, produto e inteligência artificial.",
-      worksFor: { "@id": ORGANIZATION_ID },
-      sameAs: authorProfile.sameAs,
-      knowsAbout: authorProfile.knowsAbout,
-    },
-    {
-      "@type": "Organization",
-      "@id": ORGANIZATION_ID,
-      name: "Korventi Technologies",
-      url: SITE_URL,
-      founder: { "@id": PERSON_ID },
-    },
-  ],
-};
+const structuredData = jsonLd([
+  {
+    "@type": "ProfilePage",
+    "@id": `${AUTHOR_URL}#webpage`,
+    url: AUTHOR_URL,
+    name: TITLE,
+    description: DESCRIPTION,
+    inLanguage: "pt-BR",
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": PERSON_ID },
+    hasPart: blogPosts.map((post) => ({ "@id": absoluteUrl(`/blog/${post.slug}#article`) })),
+  },
+  personSchema,
+  organizationSchema,
+  breadcrumbSchema([
+    { name: "Início", path: "/" },
+    { name: authorProfile.name, path: AUTHOR_PATH },
+  ]),
+]);
 
-export default function MatheusLoboPage() {
+export default function AuthorPage() {
   return (
-    <div className="editorial-root article-page">
-      <a className="skip-link" href="#author-content">
+    <div className="reading">
+      <a className="skip-link" href="#perfil">
         Ir para o perfil
       </a>
       <SiteHeader />
-      <main id="author-content">
-        <section
-          id="author-top"
-          className="blog-landing-hero"
-          aria-labelledby="author-title"
-        >
-          <div className="blog-landing-hero__grid" aria-hidden="true" />
-          <p className="blog-landing-hero__word" aria-hidden="true">
-            Matheus
-          </p>
-          <div className="blog-landing-hero__content page-shell">
-            <div>
-              <span>Autor · CTO · Software Engineer</span>
-              <h1 id="author-title">
-                Matheus
-                <br />
-                Lobo.
-              </h1>
-            </div>
-            <p>
-              À frente da direção técnica da Korventi Technologies, Matheus
-              conecta engenharia, produto e inteligência artificial para
-              construir sistemas orientados ao contexto do negócio.
+      <main id="topo">
+        <header className="au-head page-shell" id="perfil">
+          <div className="au-head__copy">
+            <p className="rd-kicker">Autor · {authorProfile.company}</p>
+            <h1>
+              <span>{firstName}</span> <span>{lastNames.join(" ")}</span>
+            </h1>
+            <p className="au-head__role">
+              {authorProfile.role} · {authorProfile.location.city}, {authorProfile.location.region}
             </p>
+            <p className="au-head__bio">{authorProfile.bio}</p>
+            <nav className="au-links" aria-label={`Perfis de ${authorProfile.name}`}>
+              <a href={authorProfile.links.linkedin} target="_blank" rel="noopener noreferrer me">LinkedIn</a>
+              <a href={authorProfile.links.github} target="_blank" rel="noopener noreferrer me">GitHub</a>
+              <a href={authorProfile.links.instagram} target="_blank" rel="noopener noreferrer me">Instagram</a>
+              <a className="rd-button" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Falar com {firstName}</a>
+            </nav>
           </div>
-        </section>
-
-        <article className="author-profile" aria-labelledby="profile-heading">
-          <div className="article-body page-shell">
-            <aside aria-label="Informações profissionais">
-              <span>Nome</span>
-              <p>{authorProfile.name}</p>
-              <span>Atuação</span>
-              <p>{authorProfile.role}</p>
-              <Link href="/#matheus">Perfil na Korventi ↗</Link>
-              <a
-                href={authorProfile.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                LinkedIn ↗
-              </a>
-              <a
-                href={authorProfile.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub ↗
-              </a>
-              <a
-                href={authorProfile.links.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Instagram ↗
-              </a>
-            </aside>
-
-            <div className="article-prose">
-              <section>
-                <h2 id="profile-heading">Direção técnica com contexto</h2>
-                <p>
-                  Matheus Lobo Camara é apresentado no portfólio público da
-                  Korventi Technologies como CTO e Software Engineer,
-                  responsável por sua direção técnica.
-                </p>
-                <p>
-                  Seu trabalho parte do entendimento do processo e do objetivo
-                  de negócio para orientar decisões de produto, arquitetura,
-                  desenvolvimento de software, inteligência artificial e
-                  automação.
-                </p>
-              </section>
-
-              <section>
-                <h2>Experiência em sistemas reais</h2>
-                <p>
-                  O portfólio publicado pela Korventi reúne iniciativas em
-                  logística, fornecimento de peças para máquinas pesadas,
-                  governo, educação mobile, fintech, atendimento com IA e
-                  gestão pública. Matheus aparece como CTO da WebFrete e da KR
-                  Mecânica, além de conduzir a direção técnica da Korventi.
-                </p>
-                <p>
-                  Essa diversidade sustenta uma visão prática: tecnologia não
-                  existe isolada. Ela precisa conviver com pessoas, regras,
-                  dados, integrações, restrições operacionais e evolução
-                  contínua.
-                </p>
-              </section>
-
-              <section>
-                <h2>Autor do Caderno Korventi</h2>
-                <p>
-                  Matheus Lobo Camara assina os artigos do Caderno Korventi,
-                  com análises sobre planejamento de software, arquitetura,
-                  inteligência artificial, automação e decisões de produto que
-                  antecedem o código.
-                </p>
-                <p>
-                  Cada publicação transforma experiência técnica em critérios
-                  claros para diagnosticar problemas, avaliar alternativas e
-                  construir soluções que possam continuar evoluindo.
-                </p>
-              </section>
-            </div>
+          <div className="au-head__photo">
+            <Image src={authorProfile.photo} alt={`${authorProfile.name}, ${authorProfile.role}`} fill priority sizes="(max-width: 899px) 100vw, 40vw" />
           </div>
-        </article>
+        </header>
 
-        <section className="author-publications" aria-labelledby="author-publications-title">
-          <div className="author-publications__heading page-shell">
-            <span>Autoria / {String(blogPosts.length).padStart(2, "0")}</span>
-            <h2 id="author-publications-title">Artigos por Matheus Lobo Camara</h2>
-            <p>
-              Guias aprofundados para diagnosticar, decidir e construir
-              tecnologia a partir do contexto real.
-            </p>
-          </div>
-          <div className="author-publications__list page-shell">
-            {blogPosts.map((post) => (
-              <Link href={`/blog/${post.slug}`} key={post.slug}>
-                <span>{post.number}</span>
-                <div>
-                  <small>{post.category} · {post.readingTime}</small>
-                  <h3>{post.title}</h3>
-                </div>
-                <span aria-hidden="true">↗</span>
-              </Link>
+        <section className="au-section page-shell" aria-labelledby="au-about">
+          <h2 id="au-about" className="rd-kicker">Sobre</h2>
+          <div className="au-about">
+            {authorProfile.about.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
         </section>
 
-        <section className="article-next" aria-labelledby="author-articles-title">
-          <Link href="/blog" className="page-shell">
-            <span>
-              Artigos por Matheus / {String(blogPosts.length).padStart(2, "0")}
-            </span>
-            <h2 id="author-articles-title">Ler o Caderno Korventi</h2>
-            <span aria-hidden="true">↗</span>
-          </Link>
+        <section className="au-section page-shell" aria-labelledby="au-cto">
+          <h2 id="au-cto" className="rd-kicker">Onde é CTO</h2>
+          <ul className="au-projects">
+            {ctoProjects.map((project) => (
+              <li key={project.title}>
+                <span className="post-card__meta">{project.category}</span>
+                <h3>
+                  {project.href ? (
+                    <a href={project.href} target="_blank" rel="noopener noreferrer">
+                      {project.title}
+                    </a>
+                  ) : (
+                    project.title
+                  )}
+                </h3>
+                <p>{project.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="au-section page-shell" aria-labelledby="au-topics">
+          <h2 id="au-topics" className="rd-kicker">Áreas de atuação</h2>
+          <ul className="au-topics">
+            {authorProfile.knowsAbout.map((topic) => (
+              <li key={topic}>{topic}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="au-section page-shell" aria-labelledby="au-posts">
+          <h2 id="au-posts" className="rd-kicker">
+            Artigos de {authorProfile.name}
+          </h2>
+          <div className="bl-grid">
+            {blogPosts.map((post) => (
+              <Link className="post-card" href={`/blog/${post.slug}`} key={post.slug}>
+                <ArticleCover post={post} size="card" />
+                <span className="post-card__meta">
+                  {post.category} · {post.readingTime}
+                </span>
+                <h3>{post.title}</h3>
+                <p>{post.excerpt}</p>
+              </Link>
+            ))}
+          </div>
         </section>
       </main>
-      <SiteFooter backToTopHref="#author-top" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <SiteFooter backToTopHref="#topo" />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
     </div>
   );
 }

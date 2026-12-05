@@ -1,173 +1,151 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { blogPosts } from "@/data/blog";
-import { AUTHOR_PATH, authorProfile } from "@/data/author";
-import { SITE_URL } from "@/data/site";
+import { AuthorCard } from "@/components/article-content";
+import { ArticleCover } from "@/components/blog/article-cover";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { AUTHOR_PATH, authorProfile } from "@/data/author";
+import { blogPosts } from "@/data/blog";
+import {
+  absoluteUrl,
+  BLOG_ID,
+  breadcrumbSchema,
+  jsonLd,
+  ORGANIZATION_ID,
+  organizationSchema,
+  PERSON_ID,
+  personSchema,
+} from "@/lib/schema";
+import "./blog.css";
+
+const TITLE = `Caderno Korventi — artigos de ${authorProfile.name}`;
+const DESCRIPTION = `Guias de ${authorProfile.name}, CTO da Korventi, sobre software sob medida, arquitetura, inteligência artificial e automação de processos.`;
 
 export const metadata: Metadata = {
-  title: "Artigos de Matheus Lobo Camara sobre software e IA",
-  description:
-    "Guias aprofundados de Matheus Lobo Camara sobre software sob medida, arquitetura, inteligência artificial e automação de processos.",
+  title: { absolute: `Artigos de ${authorProfile.name} sobre software e IA` },
+  description: DESCRIPTION,
   keywords: [
-    "Matheus Lobo Camara",
-    "Matheus Lobo",
+    authorProfile.name,
+    ...authorProfile.alternateName,
     "engenharia de software",
     "software sob medida",
     "arquitetura de sistemas",
     "inteligência artificial nas empresas",
     "automação de processos",
   ],
-  authors: [{ name: authorProfile.name, url: `${SITE_URL}${AUTHOR_PATH}` }],
+  authors: [{ name: authorProfile.name, url: absoluteUrl(AUTHOR_PATH) }],
   creator: authorProfile.name,
-  alternates: { canonical: `${SITE_URL}/blog` },
+  alternates: { canonical: absoluteUrl("/blog") },
   openGraph: {
-    title: "Caderno Korventi — artigos de Matheus Lobo Camara",
-    description:
-      "Guias aprofundados sobre engenharia, produto, inteligência artificial e sistemas reais.",
-    url: `${SITE_URL}/blog`,
-    siteName: "Korventi Technologies",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: absoluteUrl("/blog"),
+    siteName: authorProfile.company,
     locale: "pt_BR",
     type: "website",
-    images: [
-      {
-        url: `${SITE_URL}${blogPosts[0].images.hero}`,
-        width: 1536,
-        height: 864,
-        alt: blogPosts[0].images.alt,
-      },
-    ],
+    images: ["/opengraph-image"],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Caderno Korventi — artigos de Matheus Lobo Camara",
-    description:
-      "Guias aprofundados sobre software, arquitetura, IA e automação.",
-    images: [`${SITE_URL}${blogPosts[0].images.hero}`],
-  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/opengraph-image"] },
 };
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Blog",
-      "@id": `${SITE_URL}/blog#blog`,
-      name: "Caderno Korventi",
-      url: `${SITE_URL}/blog`,
-      inLanguage: "pt-BR",
-      description:
-        "Guias aprofundados sobre engenharia de software, produto, inteligência artificial e sistemas.",
-      author: { "@id": `${SITE_URL}${AUTHOR_PATH}#person` },
-      publisher: { "@id": `${SITE_URL}/#organization` },
-      blogPost: blogPosts.map((post) => ({
-        "@type": "BlogPosting",
-        "@id": `${SITE_URL}/blog/${post.slug}#article`,
-        headline: post.title,
-        description: post.metaDescription,
-        url: `${SITE_URL}/blog/${post.slug}`,
-        image: `${SITE_URL}${post.images.hero}`,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
-        wordCount: post.wordCount,
-        author: { "@id": `${SITE_URL}${AUTHOR_PATH}#person` },
-      })),
-    },
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}${AUTHOR_PATH}#person`,
-      name: authorProfile.name,
-      alternateName: authorProfile.alternateName,
-      url: `${SITE_URL}${AUTHOR_PATH}`,
-      sameAs: authorProfile.sameAs,
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Início",
-          item: SITE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Caderno Korventi",
-          item: `${SITE_URL}/blog`,
-        },
-      ],
-    },
-  ],
-};
+const dateLabel = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const formatDate = (iso: string) => dateLabel.format(new Date(`${iso}T00:00:00Z`));
+
+const structuredData = jsonLd([
+  {
+    "@type": "Blog",
+    "@id": BLOG_ID,
+    name: "Caderno Korventi",
+    url: absoluteUrl("/blog"),
+    inLanguage: "pt-BR",
+    description: DESCRIPTION,
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": ORGANIZATION_ID },
+    blogPost: blogPosts.map((post) => ({
+      "@type": "BlogPosting",
+      "@id": absoluteUrl(`/blog/${post.slug}#article`),
+      headline: post.title,
+      description: post.metaDescription,
+      url: absoluteUrl(`/blog/${post.slug}`),
+      image: absoluteUrl(`/blog/${post.slug}/opengraph-image`),
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      author: { "@id": PERSON_ID },
+    })),
+  },
+  personSchema,
+  organizationSchema,
+  breadcrumbSchema([
+    { name: "Início", path: "/" },
+    { name: "Caderno Korventi", path: "/blog" },
+  ]),
+]);
 
 export default function BlogPage() {
+  const [featured, ...rest] = blogPosts;
+
   return (
-    <div className="editorial-root">
-      <a className="skip-link" href="#blog-content">Ir para o conteúdo</a>
+    <div className="reading">
+      <a className="skip-link" href="#artigos">
+        Ir para os artigos
+      </a>
       <SiteHeader />
-      <main id="blog-content">
-        <section id="blog-top" className="blog-landing-hero" aria-labelledby="blog-title">
-          <div className="blog-landing-hero__grid" aria-hidden="true" />
-          <p className="blog-landing-hero__word" aria-hidden="true">Caderno</p>
-          <div className="blog-landing-hero__content page-shell">
-            <div>
-              <span>Caderno Korventi · 001</span>
-              <h1 id="blog-title">Ideias antes<br />do código.</h1>
-            </div>
+      <main id="topo">
+        <header className="bl-head page-shell">
+          <p className="rd-kicker">Caderno Korventi</p>
+          <h1>Ideias antes do código.</h1>
+          <div className="bl-head__intro">
             <p>
-              Artigos de{" "}
-              <Link className="blog-landing-hero__author" href={AUTHOR_PATH}>
-                Matheus Lobo Camara
-              </Link>{" "}
-              sobre engenharia, produto e inteligência artificial a partir de
-              sistemas reais.
+              Guias sobre software sob medida, arquitetura, inteligência artificial e automação, escritos a
+              partir de sistemas reais em operação.
             </p>
+            <Link className="bl-author" href={AUTHOR_PATH} rel="author">
+              <Image src={authorProfile.photo} alt="" width={64} height={64} sizes="64px" />
+              <span>
+                <strong>{authorProfile.name}</strong>
+                <small>
+                  {authorProfile.role} · {authorProfile.company}
+                </small>
+              </span>
+            </Link>
           </div>
-        </section>
+        </header>
 
-        <section className="blog-index" aria-labelledby="latest-title">
-          <div className="blog-index__heading page-shell">
-            <p>Publicações / {String(blogPosts.length).padStart(2, "0")}</p>
-            <h2 id="latest-title">Leituras recentes</h2>
-            <p>Clareza para decidir. Estrutura para construir.</p>
-          </div>
+        <section id="artigos" className="page-shell" aria-label="Artigos">
+          <Link className="bl-featured" href={`/blog/${featured.slug}`}>
+            <ArticleCover post={featured} size="card" />
+            <div className="bl-featured__copy">
+              <span className="post-card__meta">
+                Destaque · {featured.category} · {featured.readingTime}
+              </span>
+              <h2>{featured.title}</h2>
+              <p>{featured.excerpt}</p>
+              <time dateTime={featured.updatedAt}>Atualizado em {formatDate(featured.updatedAt)}</time>
+            </div>
+          </Link>
 
-          <div className="blog-index__list page-shell">
-            {blogPosts.map((post) => (
-              <article className="blog-index-card" key={post.slug}>
-                <Link href={`/blog/${post.slug}`} aria-label={`Ler ${post.title}`}>
-                  <span className="blog-index-card__number">{post.number}</span>
-                  <div className="blog-index-card__media">
-                    <Image src={post.images.card} alt={post.images.alt} fill sizes="(max-width: 899px) 92vw, 31vw" />
-                  </div>
-                  <div className="blog-index-card__copy">
-                    <div className="blog-index-card__meta">
-                      <span>{post.category} · {post.readingTime}</span>
-                      <span>Por {authorProfile.name}</span>
-                    </div>
-                    <h3>{post.title}</h3>
-                    <p>{post.excerpt}</p>
-                    <div className="blog-index-card__foot">
-                      <time dateTime={post.publishedAt}>{post.dateLabel}</time>
-                      <span>Ler artigo ↗</span>
-                    </div>
-                  </div>
-                </Link>
-              </article>
+          <div className="bl-grid">
+            {rest.map((post) => (
+              <Link className="post-card" href={`/blog/${post.slug}`} key={post.slug}>
+                <ArticleCover post={post} size="card" />
+                <span className="post-card__meta">
+                  {post.category} · {post.readingTime}
+                </span>
+                <h2>{post.title}</h2>
+                <p>{post.excerpt}</p>
+                <time dateTime={post.updatedAt}>Atualizado em {formatDate(post.updatedAt)}</time>
+              </Link>
             ))}
           </div>
         </section>
+
+        <div className="page-shell bl-about">
+          <AuthorCard heading="Quem escreve" />
+        </div>
       </main>
-      <SiteFooter backToTopHref="#blog-top" />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
+      <SiteFooter backToTopHref="#topo" />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
     </div>
   );
 }

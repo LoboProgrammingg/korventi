@@ -9,10 +9,11 @@ export type TocItem = {
 };
 
 export type PreparedArticle = {
+  /* The direct answer the article opens with (markdown), shown as its own block. */
+  quickAnswer: string;
   main: string;
   references: string;
   toc: TocItem[];
-  faqs: Array<{ question: string; answer: string }>;
   wordCount: number;
 };
 
@@ -37,7 +38,7 @@ function removeDraftScaffolding(markdown: string, post: BlogPost) {
       ? markdown.slice(headingIndex + articleHeading.length)
       : markdown.replace(/^---[\s\S]*?---\s*/, "");
 
-  clean = clean.replace(/^\s*\*\*Por Matheus Lobo Câmara[^\n]*\*\*\s*/, "");
+  clean = clean.replace(/^\s*\*\*Por Matheus Lobo C[aâ]mara[^\n]*\*\*\s*/, "");
   clean = clean.replace(
     /\n(?:##|###) Sobre o autor[\s\S]*?(?=\n## Fontes primárias)/,
     "\n",
@@ -104,47 +105,27 @@ function countWords(markdown: string) {
     .filter(Boolean).length;
 }
 
-function plainText(markdown: string) {
-  return markdown
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[`*_>#]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function extractFaqs(markdown: string) {
-  const faqSection = markdown.match(
-    /\n## Perguntas frequentes\s*\n([\s\S]*?)(?=\n##\s|$)/i,
-  )?.[1];
-  if (!faqSection) return [];
-
-  return faqSection
-    .split(/^###\s+/m)
-    .slice(1)
-    .map((entry) => {
-      const [question = "", ...answerLines] = entry.split("\n");
-      return {
-        question: plainText(question),
-        answer: plainText(answerLines.join("\n")),
-      };
-    })
-    .filter((item) => item.question && item.answer);
+/** Splits off the "Resposta rápida" section, which the page renders as a standalone answer block. */
+function extractQuickAnswer(markdown: string) {
+  const match = markdown.match(/(?:^|\n)## Resposta rápida\s*\n+([\s\S]*?)(?=\n## )/);
+  if (!match) return { quickAnswer: "", rest: markdown };
+  return { quickAnswer: match[1].trim(), rest: markdown.replace(match[0], "\n").trim() };
 }
 
 export function loadPreparedArticle(post: BlogPost): PreparedArticle {
   const raw = readFileSync(path.join(CONTENT_ROOT, `${post.slug}.md`), "utf8");
   const clean = injectInteractiveTokens(removeDraftScaffolding(raw, post), post);
   const referencesIndex = clean.search(/\n## Fontes primárias/);
-  const main = referencesIndex >= 0 ? clean.slice(0, referencesIndex).trim() : clean;
+  const body = referencesIndex >= 0 ? clean.slice(0, referencesIndex).trim() : clean;
   const references =
     referencesIndex >= 0 ? clean.slice(referencesIndex + 1).trim() : "";
+  const { quickAnswer, rest: main } = extractQuickAnswer(body);
 
   return {
+    quickAnswer,
     main,
     references,
     toc: extractToc(main),
-    faqs: extractFaqs(main),
-    wordCount: countWords(`${main}\n${references}`),
+    wordCount: countWords(`${quickAnswer}\n${main}\n${references}`),
   };
 }

@@ -143,7 +143,7 @@ export function ProposalExperience({ proposal }: ProposalExperienceProps) {
       {/* Main Proposal Header */}
       <header className="proposal-header page-shell">
         <div className="proposal-header__brand">
-          <BrandLogo priority />
+          <BrandLogo />
         </div>
         <div className="proposal-header__actions">
           <button
